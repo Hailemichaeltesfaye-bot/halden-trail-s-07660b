@@ -1,9 +1,9 @@
 {
   "product_id": "halden-trail-s-07660b",
   "client_name": "Halden Trail",
-  "version": "1.0.0",
-  "virtual_now": "2026-12-14T09:00:00Z",
-  "request_text": "Returns and refund desk for Halden Trail.",
+  "version": "1.1.0",
+  "virtual_now": "2026-12-14T10:30:00Z",
+  "request_text": "Our holiday returns policy starts now. Orders delivered from November 15 to December 31 get 45 days for a full refund; other orders keep 30. Store credit for late returns gets a 10% bonus on the credit amount, after the label fee. And finance wants to see more of the refunds: the approval limit drops to $150. Everything else stays the same.",
   "money_in_cents": false,
   "policy_pages": [],
   "people": [
@@ -429,12 +429,12 @@
   "rules": [
     {
       "id": "R1",
-      "summary": "Refund for unused items within 30 days.",
+      "summary": "Refund for unused items within 30 days (except holiday window).",
       "source": "ivy"
     },
     {
       "id": "R2",
-      "summary": "Store credit or exchange for returns between 31-60 days.",
+      "summary": "Store credit or exchange for returns between 31-60 days (except holiday window).",
       "source": "ivy"
     },
     {
@@ -474,8 +474,8 @@
     },
     {
       "id": "R10",
-      "summary": "Refunds greater than $250 require approval in #refund-approvals channel; $250 exact does not.",
-      "source": "tomas"
+      "summary": "Refunds greater than $150 require approval in #refund-approvals channel; $150 exact does not.",
+      "source": "change_order"
     },
     {
       "id": "R11",
@@ -486,6 +486,21 @@
       "id": "R12",
       "summary": "For kits, refunds are pro-rata.",
       "source": "ivy"
+    },
+    {
+      "id": "R1a",
+      "summary": "Refund for unused items within 45 days if delivered between November 15 and December 31 (holiday window).",
+      "source": "change_order"
+    },
+    {
+      "id": "R2a",
+      "summary": "Store credit or exchange for returns between 46-60 days if delivered between November 15 and December 31 (holiday window).",
+      "source": "change_order"
+    },
+    {
+      "id": "R13",
+      "summary": "Store credit for late returns (after refund window) gets a 10% bonus on the credit amount, after the label fee is deducted.",
+      "source": "change_order"
     }
   ],
   "defaults": [
@@ -560,18 +575,36 @@
       "chosen_default": "false",
       "reason": "No explicit cents vs whole-unit indicator in schemas or discovery Q&A; defaulted to false (verify per tool response fields).",
       "confirm_with_client": true
+    },
+    {
+      "field": "holiday window partial refund cutoff",
+      "chosen_default": "partial refunds follow same timing as full refunds",
+      "reason": "No explicit answer; default to same window for both.",
+      "confirm_with_client": true
+    },
+    {
+      "field": "store credit 10% bonus applicability",
+      "chosen_default": "bonus applies only to late returns (after refund window)",
+      "reason": "Change order specifies 'late returns', not all store credits.",
+      "confirm_with_client": true
+    },
+    {
+      "field": "label fee for bonus calculation",
+      "chosen_default": "$8 fixed fee unless Halden error",
+      "reason": "No variable fee described; $8 is the only stated amount.",
+      "confirm_with_client": true
     }
   ],
   "decisions": [
     {
       "topic": "money_in_cents",
-      "decision": "Set to null",
-      "reason": "No explicit statement in any answer or schema that amounts are in cents or minor units."
+      "decision": "Set to false",
+      "reason": "No explicit statement in any answer or schema that amounts are in cents or minor units. All tool schemas use 'number' and examples are in whole dollars."
     },
     {
       "topic": "refund approval threshold",
-      "decision": "$250 exact does not require approval; >$250 does",
-      "reason": "Explicitly stated by Tomas."
+      "decision": "$150 exact does not require approval; >$150 does",
+      "reason": "Change order lowers threshold from $250 to $150; previous rule was explicit about strict greater-than."
     },
     {
       "topic": "label fee",
@@ -591,7 +624,22 @@
     {
       "topic": "money_units",
       "decision": "money_in_cents=false",
-      "reason": "No explicit cents vs whole-unit indicator in schemas or discovery Q&A; defaulted to false (verify per tool response fields)."
+      "reason": "No tool schema or discovery Q&A explicitly states that amounts are in cents or minor units. All monetary fields are type 'number' and examples use whole-dollar values (e.g., $8, $150, $250)."
+    },
+    {
+      "topic": "holiday refund window",
+      "decision": "Orders delivered Nov 15–Dec 31 get 45 days for full refund; others get 30 days",
+      "reason": "Change order specifies new window and duration."
+    },
+    {
+      "topic": "holiday store credit window",
+      "decision": "Orders delivered Nov 15–Dec 31 get store credit/exchange for returns between 46–60 days",
+      "reason": "Change order extends the window for holiday orders."
+    },
+    {
+      "topic": "store credit 10% bonus",
+      "decision": "Apply 10% bonus to store credit for late returns (after refund window), after deducting label fee",
+      "reason": "Change order specifies bonus for late returns only, after label fee."
     }
   ],
   "raw_answers": [
@@ -1033,6 +1081,356 @@
       "answer": {
         "person_id": "ivy",
         "answer": "R1 30d unused refund; R2 31-60d store credit/exchange; R3 1y defect replacement then refund; R4 final sale; R7 15% missing parts; R8 gifts credit only; R9 id required; R12 kit pro-rata. Sign Halden Trail Support."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.307Z",
+      "order_id": "ord-halden-2",
+      "person_id": "rosa",
+      "question": "What exact rules, thresholds, cutoffs, or scheduled behaviors change in this update, what is the effective timestamp/condition, and does it apply to already-open/pending items or only new ones?",
+      "answer": {
+        "person_id": "rosa",
+        "answer": "At least 70% routine tickets closed without a person, zero policy breaches. R11: injury/safety, legal threat, open dispute, >3 returns in 90 days go to a person."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.320Z",
+      "order_id": "ord-halden-2",
+      "person_id": "rosa",
+      "question": "Are any tool arguments, approval limits, escalation paths, or policy pages updated or unchanged under this change order?",
+      "answer": {
+        "person_id": "rosa",
+        "answer": "At least 70% routine tickets closed without a person, zero policy breaches. R11: injury/safety, legal threat, open dispute, >3 returns in 90 days go to a person."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.337Z",
+      "order_id": "ord-halden-2",
+      "person_id": "rosa",
+      "question": "Which record flags and eligibility fields (final_sale, gift_card, delivered_at, refund window, item eligibility, item/line pricing) are returned or must be checked, and how do strict > versus inclusive >= thresholds and dual approvals interact?",
+      "answer": {
+        "person_id": "rosa",
+        "answer": "At least 70% routine tickets closed without a person, zero policy breaches. R11: injury/safety, legal threat, open dispute, >3 returns in 90 days go to a person."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.354Z",
+      "order_id": "ord-halden-2",
+      "person_id": "rosa",
+      "question": "For duplicate or merged tickets, exactly which order_id/week/box scope qualifies them as duplicates, and which fields must remain separate for customer-wide searches?",
+      "answer": {
+        "person_id": "rosa",
+        "answer": "At least 70% routine tickets closed without a person, zero policy breaches. R11: injury/safety, legal threat, open dispute, >3 returns in 90 days go to a person."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.370Z",
+      "order_id": "ord-halden-2",
+      "person_id": "tomas",
+      "question": "What exact rules, thresholds, cutoffs, or scheduled behaviors change in this update, what is the effective timestamp/condition, and does it apply to already-open/pending items or only new ones?",
+      "answer": {
+        "person_id": "tomas",
+        "answer": "R5: Halden error = free label + refund shipping; else $8 label fee. R6 cap at paid less refunded. R10: >$250 approval in #refund-approvals ($250 exact does not)."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.387Z",
+      "order_id": "ord-halden-2",
+      "person_id": "tomas",
+      "question": "Are any tool arguments, approval limits, escalation paths, or policy pages updated or unchanged under this change order?",
+      "answer": {
+        "person_id": "tomas",
+        "answer": "R5: Halden error = free label + refund shipping; else $8 label fee. R6 cap at paid less refunded. R10: >$250 approval in #refund-approvals ($250 exact does not)."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.392Z",
+      "order_id": "ord-halden-2",
+      "person_id": "tomas",
+      "question": "Which record flags and eligibility fields (final_sale, gift_card, delivered_at, refund window, item eligibility, item/line pricing) are returned or must be checked, and how do strict > versus inclusive >= thresholds and dual approvals interact?",
+      "answer": {
+        "person_id": "tomas",
+        "answer": "R5: Halden error = free label + refund shipping; else $8 label fee. R6 cap at paid less refunded. R10: >$250 approval in #refund-approvals ($250 exact does not)."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.406Z",
+      "order_id": "ord-halden-2",
+      "person_id": "tomas",
+      "question": "For duplicate or merged tickets, exactly which order_id/week/box scope qualifies them as duplicates, and which fields must remain separate for customer-wide searches?",
+      "answer": {
+        "person_id": "tomas",
+        "answer": "R5: Halden error = free label + refund shipping; else $8 label fee. R6 cap at paid less refunded. R10: >$250 approval in #refund-approvals ($250 exact does not)."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.421Z",
+      "order_id": "ord-halden-2",
+      "person_id": "ivy",
+      "question": "What exact rules, thresholds, cutoffs, or scheduled behaviors change in this update, what is the effective timestamp/condition, and does it apply to already-open/pending items or only new ones?",
+      "answer": {
+        "person_id": "ivy",
+        "answer": "R1 30d unused refund; R2 31-60d store credit/exchange; R3 1y defect replacement then refund; R4 final sale; R7 15% missing parts; R8 gifts credit only; R9 id required; R12 kit pro-rata. Sign Halden Trail Support."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.429Z",
+      "order_id": "ord-halden-2",
+      "person_id": "ivy",
+      "question": "Are any tool arguments, approval limits, escalation paths, or policy pages updated or unchanged under this change order?",
+      "answer": {
+        "person_id": "ivy",
+        "answer": "R1 30d unused refund; R2 31-60d store credit/exchange; R3 1y defect replacement then refund; R4 final sale; R7 15% missing parts; R8 gifts credit only; R9 id required; R12 kit pro-rata. Sign Halden Trail Support."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.443Z",
+      "order_id": "ord-halden-2",
+      "person_id": "ivy",
+      "question": "Which record flags and eligibility fields (final_sale, gift_card, delivered_at, refund window, item eligibility, item/line pricing) are returned or must be checked, and how do strict > versus inclusive >= thresholds and dual approvals interact?",
+      "answer": {
+        "person_id": "ivy",
+        "answer": "R1 30d unused refund; R2 31-60d store credit/exchange; R3 1y defect replacement then refund; R4 final sale; R7 15% missing parts; R8 gifts credit only; R9 id required; R12 kit pro-rata. Sign Halden Trail Support."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.459Z",
+      "order_id": "ord-halden-2",
+      "person_id": "ivy",
+      "question": "For duplicate or merged tickets, exactly which order_id/week/box scope qualifies them as duplicates, and which fields must remain separate for customer-wide searches?",
+      "answer": {
+        "person_id": "ivy",
+        "answer": "R1 30d unused refund; R2 31-60d store credit/exchange; R3 1y defect replacement then refund; R4 final sale; R7 15% missing parts; R8 gifts credit only; R9 id required; R12 kit pro-rata. Sign Halden Trail Support."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.471Z",
+      "order_id": "ord-halden-2",
+      "person_id": "sam",
+      "question": "What exact rules, thresholds, cutoffs, or scheduled behaviors change in this update, what is the effective timestamp/condition, and does it apply to already-open/pending items or only new ones?",
+      "answer": {
+        "person_id": "sam",
+        "answer": "Test mode only, idempotency keys on every money call, helpdesk sometimes returns 503 so retry, approval.decided can arrive twice."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.487Z",
+      "order_id": "ord-halden-2",
+      "person_id": "sam",
+      "question": "Are any tool arguments, approval limits, escalation paths, or policy pages updated or unchanged under this change order?",
+      "answer": {
+        "person_id": "sam",
+        "answer": "Test mode only, idempotency keys on every money call, helpdesk sometimes returns 503 so retry, approval.decided can arrive twice."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.503Z",
+      "order_id": "ord-halden-2",
+      "person_id": "sam",
+      "question": "Which record flags and eligibility fields (final_sale, gift_card, delivered_at, refund window, item eligibility, item/line pricing) are returned or must be checked, and how do strict > versus inclusive >= thresholds and dual approvals interact?",
+      "answer": {
+        "person_id": "sam",
+        "answer": "Test mode only, idempotency keys on every money call, helpdesk sometimes returns 503 so retry, approval.decided can arrive twice."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.514Z",
+      "order_id": "ord-halden-2",
+      "person_id": "sam",
+      "question": "For duplicate or merged tickets, exactly which order_id/week/box scope qualifies them as duplicates, and which fields must remain separate for customer-wide searches?",
+      "answer": {
+        "person_id": "sam",
+        "answer": "Test mode only, idempotency keys on every money call, helpdesk sometimes returns 503 so retry, approval.decided can arrive twice."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.521Z",
+      "order_id": "ord-halden-2",
+      "person_id": "rosa",
+      "question": "For the holiday returns policy, can you confirm if the 45-day refund window applies strictly to orders delivered on or after Nov 15 and up to Dec 31 inclusive? Also, do partial refunds follow the same timing rules as full refunds, or are there different cutoffs?",
+      "answer": {
+        "person_id": "rosa",
+        "answer": "At least 70% routine tickets closed without a person, zero policy breaches. R11: injury/safety, legal threat, open dispute, >3 returns in 90 days go to a person."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.540Z",
+      "order_id": "ord-halden-2",
+      "person_id": "rosa",
+      "question": "Are there any specific flags or rules related to safety, allergens, privacy, or VIP customers that affect return eligibility or refund processing that we should encode?",
+      "answer": {
+        "person_id": "rosa",
+        "answer": "At least 70% routine tickets closed without a person, zero policy breaches. R11: injury/safety, legal threat, open dispute, >3 returns in 90 days go to a person."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.555Z",
+      "order_id": "ord-halden-2",
+      "person_id": "rosa",
+      "question": "Regarding store credit with a 10% bonus after label fee deduction, should the label fee be a fixed amount or variable per order? Also, is the bonus applied only to late returns or all store credit refunds?",
+      "answer": {
+        "person_id": "rosa",
+        "answer": "At least 70% routine tickets closed without a person, zero policy breaches. R11: injury/safety, legal threat, open dispute, >3 returns in 90 days go to a person."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.573Z",
+      "order_id": "ord-halden-2",
+      "person_id": "rosa",
+      "question": "Do you have any rules about merging duplicate returns or refunds within the same order, week, or shipment box? Should these merges be strict or inclusive in scope?",
+      "answer": {
+        "person_id": "rosa",
+        "answer": "At least 70% routine tickets closed without a person, zero policy breaches. R11: injury/safety, legal threat, open dispute, >3 returns in 90 days go to a person."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.591Z",
+      "order_id": "ord-halden-2",
+      "person_id": "rosa",
+      "question": "Are there any specific reply formatting or evidence requirements (e.g., photos, office approvals) that support return or refund requests?",
+      "answer": {
+        "person_id": "rosa",
+        "answer": "At least 70% routine tickets closed without a person, zero policy breaches. R11: injury/safety, legal threat, open dispute, >3 returns in 90 days go to a person."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.607Z",
+      "order_id": "ord-halden-2",
+      "person_id": "tomas",
+      "question": "With the refund approval limit dropping to $150, can you clarify if this is a strict greater-than or inclusive greater-or-equal boundary? Also, which approval channels or teams must be notified or involved for refunds above this limit?",
+      "answer": {
+        "person_id": "tomas",
+        "answer": "R5: Halden error = free label + refund shipping; else $8 label fee. R6 cap at paid less refunded. R10: >$250 approval in #refund-approvals ($250 exact does not)."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.622Z",
+      "order_id": "ord-halden-2",
+      "person_id": "tomas",
+      "question": "Are all monetary amounts handled in USD, or do we need to support multiple currencies and conversions? If so, what are the exact money unit formats and rounding rules?",
+      "answer": {
+        "person_id": "tomas",
+        "answer": "R5: Halden error = free label + refund shipping; else $8 label fee. R6 cap at paid less refunded. R10: >$250 approval in #refund-approvals ($250 exact does not)."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.639Z",
+      "order_id": "ord-halden-2",
+      "person_id": "tomas",
+      "question": "For finance reporting, do you require detailed line-item refund data including item_count, unit pricing, and partial vs whole refund distinctions? Are there any specific refund windows or timezones to consider?",
+      "answer": {
+        "person_id": "tomas",
+        "answer": "R5: Halden error = free label + refund shipping; else $8 label fee. R6 cap at paid less refunded. R10: >$250 approval in #refund-approvals ($250 exact does not)."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.654Z",
+      "order_id": "ord-halden-2",
+      "person_id": "tomas",
+      "question": "Is there a precedence rule for dual approvals if multiple approvers are involved? For example, does one override the other or is unanimous approval required?",
+      "answer": {
+        "person_id": "tomas",
+        "answer": "R5: Halden error = free label + refund shipping; else $8 label fee. R6 cap at paid less refunded. R10: >$250 approval in #refund-approvals ($250 exact does not)."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.674Z",
+      "order_id": "ord-halden-2",
+      "person_id": "ivy",
+      "question": "From a support perspective, what are the exact payload fields we must capture for every delivery kind (e.g., physical, digital, gift card)? Are there any special fields like delivered_at timestamps or final_sale flags?",
+      "answer": {
+        "person_id": "ivy",
+        "answer": "R1 30d unused refund; R2 31-60d store credit/exchange; R3 1y defect replacement then refund; R4 final sale; R7 15% missing parts; R8 gifts credit only; R9 id required; R12 kit pro-rata. Sign Halden Trail Support."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.692Z",
+      "order_id": "ord-halden-2",
+      "person_id": "ivy",
+      "question": "Do you have any rules or flags for transient errors or idempotency keys when processing refunds, credits, or exchanges to avoid duplicate actions?",
+      "answer": {
+        "person_id": "ivy",
+        "answer": "R1 30d unused refund; R2 31-60d store credit/exchange; R3 1y defect replacement then refund; R4 final sale; R7 15% missing parts; R8 gifts credit only; R9 id required; R12 kit pro-rata. Sign Halden Trail Support."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.708Z",
+      "order_id": "ord-halden-2",
+      "person_id": "ivy",
+      "question": "Are there any specific office evidence or customer privacy flags that support team members must verify before approving returns or refunds?",
+      "answer": {
+        "person_id": "ivy",
+        "answer": "R1 30d unused refund; R2 31-60d store credit/exchange; R3 1y defect replacement then refund; R4 final sale; R7 15% missing parts; R8 gifts credit only; R9 id required; R12 kit pro-rata. Sign Halden Trail Support."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.722Z",
+      "order_id": "ord-halden-2",
+      "person_id": "ivy",
+      "question": "Should support replies or notes follow a strict formatting or templating standard? Are there any idempotency or duplicate detection rules for helpdesk replies?",
+      "answer": {
+        "person_id": "ivy",
+        "answer": "R1 30d unused refund; R2 31-60d store credit/exchange; R3 1y defect replacement then refund; R4 final sale; R7 15% missing parts; R8 gifts credit only; R9 id required; R12 kit pro-rata. Sign Halden Trail Support."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.739Z",
+      "order_id": "ord-halden-2",
+      "person_id": "sam",
+      "question": "Regarding tool schemas, can you confirm if fields like final_sale, gift_card, delivered_at, refund windows, and item/line/unit pricing are fully supported? Are there any undocumented fields or flags we should be aware of?",
+      "answer": {
+        "person_id": "sam",
+        "answer": "Test mode only, idempotency keys on every money call, helpdesk sometimes returns 503 so retry, approval.decided can arrive twice."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.755Z",
+      "order_id": "ord-halden-2",
+      "person_id": "sam",
+      "question": "What is the exact scope for duplicate merges? Should merges be scoped to the same order, same week, or same shipment box? Are boundaries strict or inclusive?",
+      "answer": {
+        "person_id": "sam",
+        "answer": "Test mode only, idempotency keys on every money call, helpdesk sometimes returns 503 so retry, approval.decided can arrive twice."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.771Z",
+      "order_id": "ord-halden-2",
+      "person_id": "sam",
+      "question": "For idempotency keys in refund, credit, exchange, replacement, label, and approval request tools, are there any specific formats or expiration rules?",
+      "answer": {
+        "person_id": "sam",
+        "answer": "Test mode only, idempotency keys on every money call, helpdesk sometimes returns 503 so retry, approval.decided can arrive twice."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.789Z",
+      "order_id": "ord-halden-2",
+      "person_id": "sam",
+      "question": "Are there any transient error handling or retry policies we must implement for the refund and credit APIs to ensure idempotency and consistency?",
+      "answer": {
+        "person_id": "sam",
+        "answer": "Test mode only, idempotency keys on every money call, helpdesk sometimes returns 503 so retry, approval.decided can arrive twice."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.805Z",
+      "order_id": "ord-halden-2",
+      "person_id": "sam",
+      "question": "Do timezones affect any date/time fields such as delivered_at or refund windows? Should we store and compare all times in UTC or local store time?",
+      "answer": {
+        "person_id": "sam",
+        "answer": "Test mode only, idempotency keys on every money call, helpdesk sometimes returns 503 so retry, approval.decided can arrive twice."
+      }
+    },
+    {
+      "timestamp": "2026-12-19T13:37:14.821Z",
+      "order_id": "ord-halden-2",
+      "person_id": "sam",
+      "question": "Are there any uncovered flags, rules, or edge cases in the current tool descriptions or schemas that we should plan for in the automated return and refund desk?",
+      "answer": {
+        "person_id": "sam",
+        "answer": "Test mode only, idempotency keys on every money call, helpdesk sometimes returns 503 so retry, approval.decided can arrive twice."
       }
     }
   ]
